@@ -1,0 +1,124 @@
+<div class="detail-page">
+  <div class="loading" *ngIf="isLoading">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!isLoading && student">
+    <div class="breadcrumb">
+      <a routerLink="/students"><mat-icon>people</mat-icon> Students</a>
+      <mat-icon>chevron_right</mat-icon>
+      <span>{{ student.firstName }} {{ student.lastName }}</span>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Profile Card -->
+      <mat-card class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          <div class="profile-avatar">{{ student.avatar }}</div>
+          <h2>{{ student.firstName }} {{ student.lastName }}</h2>
+          <p class="profile-dept">{{ student.department }}</p>
+          <span class="profile-status" [style.background]="getStatusColor(student.status)+'22'" [style.color]="getStatusColor(student.status)">
+            {{ student.status }}
+          </span>
+          <mat-divider style="margin: 16px 0"></mat-divider>
+          <div class="profile-stats">
+            <div class="pstat">
+              <span class="pval" [style.color]="student.gpa | gpaColor">{{ student.gpa }}</span>
+              <span class="plbl">GPA</span>
+            </div>
+            <div class="pstat">
+              <span class="pval">{{ student.year | yearOrdinal }}</span>
+              <span class="plbl">Year</span>
+            </div>
+            <div class="pstat">
+              <span class="pval">{{ student.enrolledCourses.length }}</span>
+              <span class="plbl">Courses</span>
+            </div>
+          </div>
+          <mat-divider style="margin: 16px 0"></mat-divider>
+          <div class="contact-list">
+            <div class="contact-row"><mat-icon>email</mat-icon><span>{{ student.email }}</span></div>
+            <div class="contact-row"><mat-icon>phone</mat-icon><span>{{ student.phone }}</span></div>
+            <div class="contact-row"><mat-icon>calendar_today</mat-icon><span>Enrolled {{ student.enrolledDate | date:'MMM yyyy' }}</span></div>
+          </div>
+          <div class="profile-actions">
+            <a mat-raised-button routerLink="/enroll" class="enroll-btn">
+              <mat-icon>how_to_reg</mat-icon> Enroll in Course
+            </a>
+            <a mat-stroked-button routerLink="/students" class="back-btn">
+              <mat-icon>arrow_back</mat-icon> Back
+            </a>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Tabs -->
+      <div class="tabs-section">
+        <mat-tab-group animationDuration="200ms" class="detail-tabs">
+          <!-- Enrollments Tab -->
+          <mat-tab>
+            <ng-template mat-tab-label><mat-icon>assignment</mat-icon> Enrollments ({{ enrollments.length }})</ng-template>
+            <div class="tab-content">
+              <div class="empty-tab" *ngIf="enrollments.length === 0">
+                <mat-icon>assignment_late</mat-icon>
+                <p>No enrollments found for this student.</p>
+                <a mat-raised-button routerLink="/enroll" class="enroll-btn">Enroll Now</a>
+              </div>
+              <table mat-table [dataSource]="enrollments" class="enroll-table" *ngIf="enrollments.length > 0">
+                <ng-container matColumnDef="course">
+                  <th mat-header-cell *matHeaderCellDef>Course</th>
+                  <td mat-cell *matCellDef="let e">
+                    <div class="course-cell">
+                      <span class="code">{{ e.course?.code }}</span>
+                      <span>{{ e.course?.title }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="instructor">
+                  <th mat-header-cell *matHeaderCellDef>Instructor</th>
+                  <td mat-cell *matCellDef="let e">{{ e.course?.instructor }}</td>
+                </ng-container>
+                <ng-container matColumnDef="schedule">
+                  <th mat-header-cell *matHeaderCellDef>Schedule</th>
+                  <td mat-cell *matCellDef="let e">{{ e.course?.schedule }}</td>
+                </ng-container>
+                <ng-container matColumnDef="grade">
+                  <th mat-header-cell *matHeaderCellDef>Grade</th>
+                  <td mat-cell *matCellDef="let e">
+                    <span class="grade-badge" *ngIf="e.grade">{{ e.grade }}</span>
+                    <span class="no-grade" *ngIf="!e.grade">—</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let e">
+                    <span class="status-chip" [style.background]="getEnrollStatusColor(e.status)+'22'" [style.color]="getEnrollStatusColor(e.status)">{{ e.status }}</span>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="enrollColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: enrollColumns;"></tr>
+              </table>
+            </div>
+          </mat-tab>
+
+          <!-- Info Tab -->
+          <mat-tab>
+            <ng-template mat-tab-label><mat-icon>info</mat-icon> Details</ng-template>
+            <div class="tab-content info-grid">
+              <div class="info-item"><label>Full Name</label><span>{{ student.firstName }} {{ student.lastName }}</span></div>
+              <div class="info-item"><label>Email</label><span>{{ student.email }}</span></div>
+              <div class="info-item"><label>Phone</label><span>{{ student.phone }}</span></div>
+              <div class="info-item"><label>Department</label><span>{{ student.department }}</span></div>
+              <div class="info-item"><label>Year</label><span>{{ student.year | yearOrdinal }}</span></div>
+              <div class="info-item"><label>GPA</label><span [style.color]="student.gpa | gpaColor" style="font-weight:800">{{ student.gpa }}</span></div>
+              <div class="info-item"><label>Status</label><span>{{ student.status }}</span></div>
+              <div class="info-item"><label>Enrolled Since</label><span>{{ student.enrolledDate | date:'longDate' }}</span></div>
+              <div class="info-item"><label>Student ID</label><span>#{{ student.id }}</span></div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </div>
+    </div>
+  </ng-container>
+</div>

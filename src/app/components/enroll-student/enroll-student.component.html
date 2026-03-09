@@ -1,0 +1,165 @@
+<div class="enroll-page">
+  <div class="page-header">
+    <div>
+      <h1>Course Enrollment</h1>
+      <p>Enroll students in available courses</p>
+    </div>
+  </div>
+
+  <div class="enroll-grid">
+    <!-- ENROLLMENT FORM -->
+    <div class="form-section">
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title><mat-icon>how_to_reg</mat-icon> New Enrollment</mat-card-title>
+          <mat-card-subtitle>Select a student and a course to enroll</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="enrollForm" (ngSubmit)="onEnroll()">
+            <!-- Student Select -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Student *</mat-label>
+              <mat-select formControlName="studentId">
+                <mat-option *ngFor="let s of students" [value]="s.id">
+                  {{ s.firstName }} {{ s.lastName }} — {{ s.department }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>person</mat-icon>
+              <mat-error *ngIf="enrollForm.get('studentId')?.hasError('required')">Please select a student</mat-error>
+            </mat-form-field>
+
+            <!-- Student Preview -->
+            <div class="preview-card student-preview" *ngIf="selectedStudent">
+              <div class="preview-avatar">{{ selectedStudent.avatar }}</div>
+              <div class="preview-info">
+                <strong>{{ selectedStudent.firstName }} {{ selectedStudent.lastName }}</strong>
+                <span>{{ selectedStudent.department }} · Year {{ selectedStudent.year }} · GPA {{ selectedStudent.gpa }}</span>
+                <span>{{ selectedStudent.enrolledCourses.length }} course(s) enrolled</span>
+              </div>
+            </div>
+
+            <!-- Course Select -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Course *</mat-label>
+              <mat-select formControlName="courseId">
+                <mat-option *ngFor="let c of courses" [value]="c.id" [disabled]="c.status === 'Full'">
+                  [{{ c.code }}] {{ c.title }} ({{ c.status }})
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>menu_book</mat-icon>
+              <mat-error *ngIf="enrollForm.get('courseId')?.hasError('required')">Please select a course</mat-error>
+            </mat-form-field>
+
+            <!-- Course Preview -->
+            <div class="preview-card course-preview" *ngIf="selectedCourse">
+              <div class="course-preview-header">
+                <span class="code-badge">{{ selectedCourse.code }}</span>
+                <span class="status-pill" [style.color]="getStatusColor(selectedCourse.status)">{{ selectedCourse.status }}</span>
+              </div>
+              <strong>{{ selectedCourse.title }}</strong>
+              <span class="preview-sub">{{ selectedCourse.instructor }} · {{ selectedCourse.schedule }}</span>
+              <div class="seat-bar">
+                <div class="seat-info">
+                  <span>{{ selectedCourse.enrolledCount }}/{{ selectedCourse.totalSeats }} seats filled</span>
+                  <span [style.color]="getAvailableSeats() <= 3 ? '#ef4444' : '#22c55e'">{{ getAvailableSeats() }} available</span>
+                </div>
+                <mat-progress-bar mode="determinate" [value]="getSeatPct()"
+                  [color]="getSeatPct() >= 90 ? 'warn' : getSeatPct() >= 75 ? 'accent' : 'primary'">
+                </mat-progress-bar>
+              </div>
+              <span class="fee">Fee: {{ selectedCourse.fee | currency }}</span>
+            </div>
+
+            <!-- Alerts -->
+            <div class="alert alert-warning" *ngIf="isAlreadyEnrolled()">
+              <mat-icon>warning</mat-icon>
+              <span>This student is already enrolled in this course.</span>
+            </div>
+            <div class="alert alert-error" *ngIf="isFull()">
+              <mat-icon>block</mat-icon>
+              <span>This course is full. No seats available.</span>
+            </div>
+
+            <!-- Notes (template-driven inside reactive) -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notes (optional)</mat-label>
+              <textarea matInput formControlName="notes" rows="2" placeholder="Any special notes..."></textarea>
+              <mat-icon matSuffix>edit_note</mat-icon>
+              <mat-hint align="end">{{ enrollForm.get('notes')?.value?.length || 0 }}/200</mat-hint>
+            </mat-form-field>
+
+            <button mat-raised-button type="submit" class="enroll-btn"
+              [disabled]="isSubmitting || isAlreadyEnrolled() || isFull()">
+              <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'how_to_reg' }}</mat-icon>
+              {{ isSubmitting ? 'Enrolling...' : 'Enroll Student' }}
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- ENROLLMENTS TABLE -->
+    <div class="history-section">
+      <mat-card class="history-card">
+        <mat-card-header>
+          <mat-card-title><mat-icon>history</mat-icon> Enrollment History</mat-card-title>
+          <mat-card-subtitle>Recent enrollments</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <!-- Template-driven quick search -->
+          <div class="quick-search">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Quick Search</mat-label>
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput [(ngModel)]="quickSearch" (ngModelChange)="filterEnrollments()" name="quickSearch" placeholder="Student or course...">
+            </mat-form-field>
+          </div>
+
+          <table mat-table [dataSource]="filteredEnrollments" class="enroll-table">
+            <ng-container matColumnDef="student">
+              <th mat-header-cell *matHeaderCellDef>Student</th>
+              <td mat-cell *matCellDef="let e">
+                <div class="cell-student">
+                  <div class="mini-av">{{ e.student?.avatar }}</div>
+                  <span>{{ e.student?.firstName }} {{ e.student?.lastName }}</span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="course">
+              <th mat-header-cell *matHeaderCellDef>Course</th>
+              <td mat-cell *matCellDef="let e">
+                <span class="code-sm">{{ e.course?.code }}</span> {{ e.course?.title | slice:0:20 }}...
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let e">{{ e.enrolledDate | date:'MMM d, y' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let e">
+                <span class="status-chip" [style.background]="getStatusColor(e.status)+'22'" [style.color]="getStatusColor(e.status)">{{ e.status }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let e">
+                <button mat-icon-button class="drop-btn" *ngIf="e.status === 'Active'"
+                  (click)="dropEnrollment(e.id)" title="Drop enrollment">
+                  <mat-icon>remove_circle_outline</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="enrollColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: enrollColumns;"></tr>
+          </table>
+
+          <div class="empty-history" *ngIf="filteredEnrollments.length === 0">
+            <mat-icon>search_off</mat-icon>
+            <p>No enrollments match your search.</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

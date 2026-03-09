@@ -1,0 +1,40 @@
+<mat-toolbar class="navbar">
+  <div class="nav-brand" routerLink="/dashboard">
+    <div class="brand-icon">
+      <mat-icon>school</mat-icon>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">EduEnroll</span>
+      <span class="brand-subtitle">University System</span>
+    </div>
+  </div>
+
+  <span class="spacer"></span>
+
+  <nav class="nav-links">
+    <a mat-button routerLink="/dashboard" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}">
+      <mat-icon>dashboard</mat-icon><span>Dashboard</span>
+    </a>
+    <a mat-button routerLink="/students" routerLinkActive="nav-active">
+      <mat-icon>people</mat-icon><span>Students</span>
+      <span class="count-pill">{{ studentCount }}</span>
+    </a>
+    <a mat-button routerLink="/courses" routerLinkActive="nav-active">
+      <mat-icon>menu_book</mat-icon><span>Courses</span>
+    </a>
+    <a mat-button routerLink="/enroll" routerLinkActive="nav-active">
+      <mat-icon>how_to_reg</mat-icon><span>Enroll</span>
+      <span class="count-pill accent">{{ enrollmentCount }}</span>
+    </a>
+  </nav>
+
+  <button mat-icon-button class="profile-btn" [matMenuTriggerFor]="profileMenu">
+    <div class="avatar">AD</div>
+  </button>
+  <mat-menu #profileMenu="matMenu">
+    <button mat-menu-item><mat-icon>person</mat-icon>Admin Profile</button>
+    <button mat-menu-item><mat-icon>settings</mat-icon>Settings</button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item><mat-icon>logout</mat-icon>Logout</button>
+  </mat-menu>
+</mat-toolbar>

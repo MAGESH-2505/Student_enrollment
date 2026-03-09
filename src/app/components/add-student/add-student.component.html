@@ -1,0 +1,117 @@
+<div class="add-student-page">
+  <div class="breadcrumb">
+    <a routerLink="/students"><mat-icon>people</mat-icon> Students</a>
+    <mat-icon>chevron_right</mat-icon>
+    <span>Add New Student</span>
+  </div>
+
+  <div class="form-wrapper">
+    <div class="form-header">
+      <div class="form-icon"><mat-icon>person_add</mat-icon></div>
+      <div>
+        <h1>Register New Student</h1>
+        <p>Fill in the form below to add a new student to the system</p>
+      </div>
+    </div>
+
+    <mat-stepper orientation="vertical" linear #stepper class="student-stepper">
+      <!-- Step 1: Personal Info -->
+      <mat-step [stepControl]="personalForm" label="Personal Information">
+        <form [formGroup]="personalForm">
+          <div class="step-body">
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>First Name *</mat-label>
+                <input matInput formControlName="firstName" placeholder="e.g. Alice">
+                <mat-icon matSuffix>person</mat-icon>
+                <mat-error>{{ getError(personalForm, 'firstName') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Last Name *</mat-label>
+                <input matInput formControlName="lastName" placeholder="e.g. Johnson">
+                <mat-error>{{ getError(personalForm, 'lastName') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email Address *</mat-label>
+              <input matInput formControlName="email" type="email" placeholder="student@university.edu">
+              <mat-icon matSuffix>email</mat-icon>
+              <mat-error>{{ getError(personalForm, 'email') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Phone Number *</mat-label>
+              <input matInput formControlName="phone" placeholder="+1 (555) 000-0000">
+              <mat-icon matSuffix>phone</mat-icon>
+              <mat-error>{{ getError(personalForm, 'phone') }}</mat-error>
+            </mat-form-field>
+            <div class="step-actions">
+              <button mat-raised-button matStepperNext class="next-btn">
+                Next <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- Step 2: Academic Info -->
+      <mat-step [stepControl]="academicForm" label="Academic Details">
+        <form [formGroup]="academicForm">
+          <div class="step-body">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Department *</mat-label>
+              <mat-select formControlName="department">
+                <mat-option *ngFor="let d of departments" [value]="d">{{ d }}</mat-option>
+              </mat-select>
+              <mat-icon matSuffix>domain</mat-icon>
+              <mat-error>{{ getError(academicForm, 'department') }}</mat-error>
+            </mat-form-field>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Year *</mat-label>
+                <mat-select formControlName="year">
+                  <mat-option [value]="1">1st Year</mat-option>
+                  <mat-option [value]="2">2nd Year</mat-option>
+                  <mat-option [value]="3">3rd Year</mat-option>
+                  <mat-option [value]="4">4th Year</mat-option>
+                </mat-select>
+                <mat-error>{{ getError(academicForm, 'year') }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>GPA (0.0 – 4.0) *</mat-label>
+                <input matInput type="number" step="0.01" formControlName="gpa" placeholder="e.g. 3.5">
+                <mat-icon matSuffix>grade</mat-icon>
+                <mat-error>{{ getError(academicForm, 'gpa') }}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="step-actions">
+              <button mat-stroked-button matStepperPrevious class="back-btn"><mat-icon>arrow_back</mat-icon> Back</button>
+              <button mat-raised-button matStepperNext class="next-btn">Review <mat-icon>arrow_forward</mat-icon></button>
+            </div>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- Step 3: Review & Submit -->
+      <mat-step label="Review & Submit">
+        <div class="step-body review-body">
+          <h3>Review Information</h3>
+          <div class="review-grid">
+            <div class="review-item"><label>Full Name</label><span>{{ personalForm.value.firstName }} {{ personalForm.value.lastName }}</span></div>
+            <div class="review-item"><label>Email</label><span>{{ personalForm.value.email }}</span></div>
+            <div class="review-item"><label>Phone</label><span>{{ personalForm.value.phone }}</span></div>
+            <div class="review-item"><label>Department</label><span>{{ academicForm.value.department }}</span></div>
+            <div class="review-item"><label>Year</label><span>Year {{ academicForm.value.year }}</span></div>
+            <div class="review-item"><label>GPA</label><span>{{ academicForm.value.gpa }}</span></div>
+          </div>
+          <div class="step-actions">
+            <button mat-stroked-button matStepperPrevious class="back-btn"><mat-icon>arrow_back</mat-icon> Back</button>
+            <button mat-raised-button (click)="onSubmit()" [disabled]="isSubmitting" class="submit-btn">
+              <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'check_circle' }}</mat-icon>
+              {{ isSubmitting ? 'Registering...' : 'Register Student' }}
+            </button>
+          </div>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  </div>
+</div>

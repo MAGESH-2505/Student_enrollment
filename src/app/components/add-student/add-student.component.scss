@@ -1,0 +1,55 @@
+.add-student-page { padding: 28px 36px; max-width: 800px; margin: 0 auto; }
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 24px; font-size: 0.88rem;
+  a { color: #3b82f6; text-decoration: none; display: flex; align-items: center; gap: 4px; font-weight: 600;
+    mat-icon { font-size: 16px; width: 16px; height: 16px; } &:hover { text-decoration: underline; } }
+  mat-icon { color: #cbd5e1; font-size: 18px; width: 18px; height: 18px; }
+  span { color: #374151; font-weight: 600; }
+}
+
+.form-wrapper {
+  background: white; border-radius: 20px; box-shadow: 0 6px 30px rgba(0,0,0,0.08); overflow: hidden;
+}
+.form-header {
+  background: linear-gradient(135deg,#3b82f6,#6366f1); padding: 28px 32px; color: white;
+  display: flex; align-items: center; gap: 16px;
+  .form-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    mat-icon { font-size: 28px; width: 28px; height: 28px; } }
+  h1 { font-size: 1.4rem; font-weight: 800; margin: 0 0 4px; }
+  p { margin: 0; opacity: 0.8; font-size: 0.88rem; }
+}
+
+.student-stepper {
+  padding: 8px;
+  ::ng-deep .mat-stepper-vertical { background: transparent; }
+  ::ng-deep .mat-step-header { border-radius: 12px; &:hover { background: #f8fafc; } }
+  ::ng-deep .mat-step-label { font-weight: 700; }
+}
+
+.step-body { padding: 16px 16px 8px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 0;
+  mat-form-field { margin-bottom: 16px; } }
+.full-width { width: 100%; margin-bottom: 16px; }
+
+.step-actions { display: flex; gap: 12px; margin-top: 8px; padding-top: 16px; border-top: 1px solid #f1f5f9;
+  .next-btn { background: linear-gradient(135deg,#3b82f6,#6366f1) !important; color: white; border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+  .back-btn { border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+  .submit-btn { background: linear-gradient(135deg,#22c55e,#16a34a) !important; color: white; border-radius: 10px; display: flex; align-items: center; gap: 6px; padding: 0 24px; }
+}
+
+.review-body {
+  h3 { font-size: 1rem; font-weight: 700; margin: 0 0 16px; color: #374151; }
+  .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+    .review-item { background: #f8fafc; border-radius: 10px; padding: 12px 16px;
+      label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 4px; }
+      span { font-size: 0.95rem; font-weight: 600; color: #374151; }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .add-student-page { padding: 16px; }
+  .form-row { grid-template-columns: 1fr; }
+  .review-body .review-grid { grid-template-columns: 1fr; }
+}
